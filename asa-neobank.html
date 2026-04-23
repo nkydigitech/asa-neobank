@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ÀṢÀO — NeoBank for Africa</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --earth: #1A0A00;
+    --earth-mid: #2C1500;
+    --earth-light: #3D2008;
+    --gold: #D4850A;
+    --gold-light: #F0A830;
+    --gold-pale: #F5C86A;
+    --kente-red: #C0392B;
+    --cream: #F5E6C8;
+    --cream-dark: #E8D4A8;
+    --forest: #2D5016;
+    --forest-light: #4A7A28;
+    --text-muted: #A89070;
+    --card-bg: rgba(44, 21, 0, 0.85);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--earth);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  /* ADINKRA BACKGROUND PATTERN */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      radial-gradient(circle at 20% 20%, rgba(212,133,10,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(192,57,43,0.06) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23D4850A' fill-opacity='0.04'%3E%3Cpath d='M30 0 L35 10 L45 10 L37 16 L40 27 L30 20 L20 27 L23 16 L15 10 L25 10 Z'/%3E%3Ccircle cx='30' cy='45' r='8' stroke='%23D4850A' stroke-opacity='0.04' stroke-width='1' fill='none'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-wrapper {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    animation: screenIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .screen.active { display: flex; }
+
+  @keyframes screenIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== KENTE BORDER ===== */
+  .kente-border {
+    height: 6px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--gold) 0px, var(--gold) 12px,
+      var(--kente-red) 12px, var(--kente-red) 24px,
+      var(--forest) 24px, var(--forest) 36px,
+      var(--gold-pale) 36px, var(--gold-pale) 48px,
+      var(--earth-light) 48px, var(--earth-light) 60px
+    );
+  }
+
+  /* ===== LOGIN SCREEN ===== */
+  #screen-login {
+    background: linear-gradient(160deg, var(--earth) 0%, #2C1000 60%, #1A0A00 100%);
+    padding: 0;
+    position: relative;
+    justify-content: space-between;
+  }
+
+  .login-hero {
+    padding: 60px 32px 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+
+  .brand-icon {
+    width: 52px;
+    height: 52px;
+    background: linear-gradient(135deg, var(--gold), var(--kente-red));
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 8px 32px rgba(212,133,10,0.4);
+    animation: pulse-gold 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-gold {
+    0%, 100% { box-shadow: 0 8px 32px rgba(212,133,10,0.4); }
+    50% { box-shadow: 0 8px 48px rgba(212,133,10,0.7); }
+  }
+
+  .brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--cream);
+    text-transform: uppercase;
+  }
+
+  .brand-tagline {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .login-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--cream);
+    margin-bottom: 16px;
+  }
+
+  .login-headline span {
+    color: var(--gold);
+    display: block;
+  }
+
+  .login-sub {
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 48px;
+  }
+
+  /* Adinkra decorative symbol */
+  .adinkra-deco {
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-60%);
+    opacity: 0.08;
+    font-size: 220px;
+    line-height: 1;
+    color: var(--gold);
+    pointer-events: none;
+    font-family: serif;
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(-60%) rotate(0deg); }
+    50% { transform: translateY(-62%) rotate(3deg); }
+  }
+
+  .login-form {
+    background: var(--card-bg);
+    border-top: 1px solid rgba(212,133,10,0.2);
+    border-radius: 32px 32px 0 0;
+    padding: 32px 28px 48px;
+    backdrop-filter: blur(20px);
+  }
+
+  .form-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: var(--cream);
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(212,133,10,0.2);
+    border-radius: 14px;
+    padding: 14px 18px;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.3s ease;
+  }
+
+  .form-input:focus {
+    border-color: var(--gold);
+    background: rgba(212,133,10,0.08);
+    box-shadow: 0 0 0 3px rgba(212,133,10,0.12);
+  }
+
+  .form-input::placeholder { color: var(--text-muted); }
+
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold), var(--kente-red));
+    border: none;
+    border-radius: 16px;
+    padding: 16px;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--gold-light), var(--kente-red));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .btn-primary:hover::before, .btn-primary:active::before { opacity: 1; }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(212,133,10,0.15);
+  }
+
+  .biometric-btn {
+    width: 100%;
+    background: transparent;
+    border: 1.5px solid rgba(212,133,10,0.25);
+    border-radius: 16px;
+    padding: 14px;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s;
+  }
+
+  .biometric-btn:hover {
+    border-color: var(--gold);
+    background: rgba(212,133,10,0.08);
+  }
+
+  /* ===== TOP BAR ===== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(to bottom, var(--earth) 70%, transparent);
+  }
+
+  .topbar-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: var(--gold);
+  }
+
+  .topbar-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    background: rgba(212,133,10,0.1);
+    border: 1px solid rgba(212,133,10,0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 18px;
+    color: var(--cream);
+    border: none;
+  }
+
+  .icon-btn:hover { background: rgba(212,133,10,0.2); }
+
+  .notif-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--kente-red);
+    border-radius: 50%;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    border: 2px solid var(--earth);
+  }
+
+  /* ===== DASHBOARD ===== */
+  #screen-dashboard {
+    background: var(--earth);
+    padding-bottom: 100px;
+  }
+
+  .greeting-section {
+    padding: 8px 24px 0;
+  }
+
+  .greeting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .greeting-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .greeting-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--cream);
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--gold), var(--kente-red));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cream);
+    font-family: 'Playfair Display', serif;
+    border: 2px solid rgba(212,133,10,0.3);
+    flex-shrink: 0;
+  }
+
+  /* BALANCE CARD */
+  .balance-card {
+    margin: 20px 24px 0;
+    background: linear-gradient(135deg, #2C1500 0%, #1A0A00 50%, #2D1800 100%);
+    border: 1px solid rgba(212,133,10,0.25);
+    border-radius: 28px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .balance-card::before {
+    content: '⬡';
+    position: absolute;
+    right: -30px;
+    top: -30px;
+    font-size: 160px;
+    color: rgba(212,133,10,0.05);
+    line-height: 1;
+  }
+
+  .balance-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--gold) 0px, var(--gold) 20px,
+      var(--kente-red) 20px, var(--kente-red) 40px,
+      var(--forest-light) 40px, var(--forest-light) 60px
+    );
+    border-radius: 0 0 28px 28px;
+  }
+
+  .balance-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .balance-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 44px;
+    font-weight: 900;
+    color: var(--cream);
+    line-height: 1;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .balance-currency {
+    font-size: 22px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .balance-change {
+    font-size: 13px;
+    color: var(--forest-light);
+    font-weight: 500;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .balance-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .balance-stat {
+    background: rgba(212,133,10,0.06);
+    border: 1px solid rgba(212,133,10,0.1);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+
+  .balance-stat-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .balance-stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cream);
+  }
+
+  .balance-stat-value.income { color: var(--forest-light); }
+  .balance-stat-value.expense { color: var(--kente-red); }
+
+  /* QUICK ACTIONS */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cream);
+    padding: 24px 24px 16px;
+  }
+
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding: 0 24px;
+  }
+
+  .quick-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .quick-action:active { transform: scale(0.92); }
+
+  .qa-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    transition: all 0.3s;
+  }
+
+  .qa-icon.gold { background: linear-gradient(135deg, rgba(212,133,10,0.2), rgba(212,133,10,0.1)); border: 1px solid rgba(212,133,10,0.3); }
+  .qa-icon.red { background: linear-gradient(135deg, rgba(192,57,43,0.2), rgba(192,57,43,0.1)); border: 1px solid rgba(192,57,43,0.3); }
+  .qa-icon.green { background: linear-gradient(135deg, rgba(45,80,22,0.3), rgba(45,80,22,0.15)); border: 1px solid rgba(74,122,40,0.3); }
+  .qa-icon.blue { background: linear-gradient(135deg, rgba(30,80,150,0.2), rgba(30,80,150,0.1)); border: 1px solid rgba(30,80,150,0.3); }
+
+  .qa-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  /* AI ADVISOR BANNER */
+  .ai-banner {
+    margin: 8px 24px 0;
+    background: linear-gradient(135deg, rgba(45,80,22,0.3) 0%, rgba(74,122,40,0.15) 100%);
+    border: 1px solid rgba(74,122,40,0.4);
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-banner::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(74,122,40,0.8), transparent);
+  }
+
+  .ai-banner:active { transform: scale(0.98); }
+
+  .ai-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, var(--forest), var(--forest-light));
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 20px rgba(45,80,22,0.5);
+  }
+
+  .ai-banner-text { flex: 1; }
+
+  .ai-banner-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 3px;
+  }
+
+  .ai-banner-sub {
+    font-size: 12px;
+    color: var(--forest-light);
+    line-height: 1.4;
+  }
+
+  .ai-badge {
+    background: var(--forest);
+    color: #7BC67E;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+  }
+
+  /* TRANSACTIONS */
+  .transactions-list {
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .txn-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(212,133,10,0.07);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .txn-item:last-child { border-bottom: none; }
+
+  .txn-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    background: rgba(212,133,10,0.1);
+    border: 1px solid rgba(212,133,10,0.15);
+  }
+
+  .txn-info { flex: 1; min-width: 0; }
+
+  .txn-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--cream);
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .txn-date {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .txn-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .txn-amount.credit { color: var(--forest-light); }
+  .txn-amount.debit { color: var(--cream); }
+
+  .txn-sub-amount {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+  }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    background: rgba(26, 10, 0, 0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(212,133,10,0.15);
+    display: flex;
+    padding: 12px 0 28px;
+    z-index: 200;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .nav-icon {
+    font-size: 22px;
+    transition: transform 0.2s;
+    color: var(--text-muted);
+  }
+
+  .nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    transition: color 0.2s;
+  }
+
+  .nav-item.active .nav-icon { color: var(--gold); transform: translateY(-2px); }
+  .nav-item.active .nav-label { color: var(--gold); }
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    width: 32px;
+    height: 3px;
+    background: var(--gold);
+    border-radius: 0 0 4px 4px;
+  }
+
+  .nav-item.center-action .nav-icon-wrap {
+    width: 52px;
+    height: 52px;
+    background: linear-gradient(135deg, var(--gold), var(--kente-red));
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 6px 24px rgba(212,133,10,0.4);
+    transform: translateY(-14px);
+    transition: all 0.2s;
+  }
+
+  .nav-item.center-action:active .nav-icon-wrap { transform: translateY(-14px) scale(0.92); }
+  .nav-item.center-action .nav-label { margin-top: -4px; color: var(--gold); font-size: 10px; }
+
+  /* ===== SEND MONEY SCREEN ===== */
+  #screen-send {
+    background: var(--earth);
+    padding-bottom: 100px;
+  }
+
+  .screen-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px 16px;
+  }
+
+  .back-btn {
+    width: 40px;
+    height: 40px;
+    background: rgba(212,133,10,0.1);
+    border: 1px solid rgba(212,133,10,0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    border: none;
+  }
+
+  .back-btn:hover { background: rgba(212,133,10,0.2); }
+
+  .screen-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--cream);
+  }
+
+  .contacts-scroll {
+    padding: 0 24px 0;
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    margin-bottom: 8px;
+  }
+
+  .contacts-scroll::-webkit-scrollbar { display: none; }
+
+  .contact-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .contact-chip:active { transform: scale(0.9); }
+
+  .contact-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    font-family: 'Playfair Display', serif;
+    color: var(--cream);
+    border: 2px solid rgba(212,133,10,0.25);
+    background: linear-gradient(135deg, var(--earth-light), var(--earth-mid));
+    transition: border-color 0.2s;
+  }
+
+  .contact-chip.selected .contact-avatar { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,133,10,0.2); }
+
+  .contact-name {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .amount-input-section {
+    margin: 16px 24px;
+    background: var(--card-bg);
+    border: 1px solid rgba(212,133,10,0.2);
+    border-radius: 24px;
+    padding: 28px 24px;
+    text-align: center;
+    backdrop-filter: blur(20px);
+  }
+
+  .amount-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .amount-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 900;
+    color: var(--cream);
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .amount-currency {
+    font-size: 26px;
+    color: var(--gold);
+    margin-right: 6px;
+  }
+
+  .fx-rate {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 0 24px 16px;
+  }
+
+  .numpad-btn {
+    background: var(--card-bg);
+    border: 1px solid rgba(212,133,10,0.12);
+    border-radius: 18px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 600;
+    font-family: 'Playfair Display', serif;
+    color: var(--cream);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .numpad-btn:active {
+    background: rgba(212,133,10,0.15);
+    transform: scale(0.95);
+    border-color: var(--gold);
+  }
+
+  .numpad-btn.del { font-size: 18px; font-family: 'DM Sans', sans-serif; }
+  .numpad-btn.empty { background: transparent; border: none; cursor: default; }
+
+  .send-btn-section { padding: 0 24px; }
+
+  /* ===== AI ADVISOR SCREEN ===== */
+  #screen-ai {
+    background: var(--earth);
+    padding-bottom: 100px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ai-chat-area {
+    flex: 1;
+    padding: 0 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 24px;
+  }
+
+  .ai-intro-card {
+    background: linear-gradient(135deg, rgba(45,80,22,0.25), rgba(26,10,0,0.8));
+    border: 1px solid rgba(74,122,40,0.3);
+    border-radius: 24px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .ai-face {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, var(--forest), var(--forest-light));
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 16px;
+    box-shadow: 0 8px 32px rgba(45,80,22,0.6);
+    animation: pulse-green 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-green {
+    0%, 100% { box-shadow: 0 8px 32px rgba(45,80,22,0.6); }
+    50% { box-shadow: 0 8px 48px rgba(74,122,40,0.8); }
+  }
+
+  .ai-intro-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 6px;
+  }
+
+  .ai-intro-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .suggestion-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    justify-content: center;
+  }
+
+  .suggestion-chip {
+    background: rgba(212,133,10,0.1);
+    border: 1px solid rgba(212,133,10,0.2);
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: var(--cream);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+
+  .suggestion-chip:active {
+    background: rgba(212,133,10,0.25);
+    border-color: var(--gold);
+  }
+
+  /* Chat bubbles */
+  .chat-bubble {
+    max-width: 85%;
+    border-radius: 20px;
+    padding: 14px 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    animation: bubbleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes bubbleIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .chat-bubble.user {
+    background: linear-gradient(135deg, var(--gold), var(--kente-red));
+    color: var(--cream);
+    border-bottom-right-radius: 6px;
+    align-self: flex-end;
+  }
+
+  .chat-bubble.ai {
+    background: rgba(44, 21, 0, 0.9);
+    border: 1px solid rgba(74,122,40,0.3);
+    color: var(--cream);
+    border-bottom-left-radius: 6px;
+    align-self: flex-start;
+  }
+
+  .chat-bubble.ai .bubble-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--forest-light);
+    margin-bottom: 6px;
+  }
+
+  .typing-indicator {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    padding: 14px 18px;
+    background: rgba(44, 21, 0, 0.9);
+    border: 1px solid rgba(74,122,40,0.3);
+    border-radius: 20px;
+    border-bottom-left-radius: 6px;
+    width: fit-content;
+    align-self: flex-start;
+  }
+
+  .typing-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--forest-light);
+    border-radius: 50%;
+    animation: typingBounce 1.2s infinite;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typingBounce {
+    0%, 100% { transform: translateY(0); opacity: 0.4; }
+    50% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .ai-input-row {
+    display: flex;
+    gap: 12px;
+    padding: 16px 24px 0;
+    align-items: flex-end;
+    background: linear-gradient(to top, var(--earth) 70%, transparent);
+  }
+
+  .ai-input {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1.5px solid rgba(212,133,10,0.2);
+    border-radius: 20px;
+    padding: 14px 18px;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    resize: none;
+    max-height: 100px;
+    transition: border-color 0.3s;
+    line-height: 1.5;
+  }
+
+  .ai-input:focus { border-color: var(--gold); }
+  .ai-input::placeholder { color: var(--text-muted); }
+
+  .ai-send-btn {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--forest), var(--forest-light));
+    border: none;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 20px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(45,80,22,0.4);
+  }
+
+  .ai-send-btn:active { transform: scale(0.9); }
+
+  /* ===== CARDS SCREEN ===== */
+  #screen-cards {
+    background: var(--earth);
+    padding-bottom: 100px;
+  }
+
+  .cards-carousel {
+    padding: 16px 24px;
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .cards-carousel::-webkit-scrollbar { display: none; }
+
+  .bank-card {
+    flex-shrink: 0;
+    width: 300px;
+    height: 180px;
+    border-radius: 24px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
+
+  .bank-card:active { transform: scale(0.97); }
+
+  .card-primary {
+    background: linear-gradient(135deg, #D4850A 0%, #C0392B 50%, #7B1818 100%);
+  }
+
+  .card-secondary {
+    background: linear-gradient(135deg, #2D5016 0%, #4A7A28 50%, #2D5016 100%);
+  }
+
+  .card-tertiary {
+    background: linear-gradient(135deg, #1A0A00 0%, #3D2008 50%, #2C1500 100%);
+    border: 1px solid rgba(212,133,10,0.3);
+  }
+
+  .bank-card::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+  }
+
+  .bank-card::after {
+    content: '';
+    position: absolute;
+    bottom: -60px;
+    left: -20px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .card-chip {
+    width: 36px;
+    height: 28px;
+    background: linear-gradient(135deg, var(--gold-pale), var(--gold));
+    border-radius: 6px;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-number {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 16px;
+    font-weight: 500;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-holder {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .card-expiry {
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    text-align: right;
+  }
+
+  .card-expiry-label {
+    font-size: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .card-network {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    font-size: 22px;
+    opacity: 0.7;
+    z-index: 1;
+  }
+
+  .card-type-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.8);
+    font-weight: 600;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 24px;
+    margin-top: 4px;
+  }
+
+  .card-action-btn {
+    background: var(--card-bg);
+    border: 1px solid rgba(212,133,10,0.15);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .card-action-btn:active { background: rgba(212,133,10,0.12); }
+
+  .card-action-icon { font-size: 22px; }
+  .card-action-text { font-size: 13px; font-weight: 600; }
+  .card-action-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ===== SUCCESS MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 500;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 430px;
+    background: var(--earth-mid);
+    border: 1px solid rgba(212,133,10,0.2);
+    border-radius: 32px 32px 0 0;
+    padding: 32px 28px 48px;
+    text-align: center;
+    animation: sheetUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes sheetUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .success-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--forest), var(--forest-light));
+    border-radius: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    margin: 0 auto 20px;
+    box-shadow: 0 12px 40px rgba(45,80,22,0.6);
+    animation: successPop 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes successPop {
+    from { transform: scale(0) rotate(-20deg); }
+    to { transform: scale(1) rotate(0deg); }
+  }
+
+  .success-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--cream);
+    margin-bottom: 8px;
+  }
+
+  .success-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .success-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .success-ref {
+    background: rgba(212,133,10,0.08);
+    border: 1px solid rgba(212,133,10,0.15);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .success-ref span { color: var(--gold); font-weight: 600; }
+
+  /* ===== PROFILE SCREEN ===== */
+  #screen-profile {
+    background: var(--earth);
+    padding-bottom: 100px;
+  }
+
+  .profile-hero {
+    padding: 0 24px 24px;
+    text-align: center;
+  }
+
+  .profile-avatar-large {
+    width: 88px;
+    height: 88px;
+    border-radius: 28px;
+    background: linear-gradient(135deg, var(--gold), var(--kente-red));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: 700;
+    font-family: 'Playfair Display', serif;
+    color: var(--cream);
+    margin: 0 auto 16px;
+    border: 3px solid rgba(212,133,10,0.4);
+    box-shadow: 0 12px 40px rgba(212,133,10,0.3);
+  }
+
+  .profile-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+
+  .profile-id {
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, rgba(212,133,10,0.2), rgba(192,57,43,0.15));
+    border: 1px solid rgba(212,133,10,0.35);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 24px 0;
+  }
+
+  .pstat {
+    background: var(--card-bg);
+    border: 1px solid rgba(212,133,10,0.12);
+    border-radius: 16px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+
+  .pstat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cream);
+  }
+
+  .pstat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    font-weight: 500;
+  }
+
+  .menu-list {
+    padding: 0 24px;
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(212,133,10,0.07);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .menu-item:last-child { border-bottom: none; }
+
+  .menu-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: rgba(212,133,10,0.08);
+    border: 1px solid rgba(212,133,10,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .menu-text { flex: 1; }
+  .menu-title { font-size: 14px; font-weight: 600; color: var(--cream); }
+  .menu-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .menu-arrow { color: var(--text-muted); font-size: 14px; }
+
+  /* ===== UTILITIES ===== */
+  .kente-top { position: sticky; top: 0; z-index: 50; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 12px;
+  }
+
+  .section-see-all {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.5px;
+    cursor: pointer;
+  }
+
+  .pill-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 0 24px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .pill-tabs::-webkit-scrollbar { display: none; }
+
+  .pill-tab {
+    flex-shrink: 0;
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1.5px solid rgba(212,133,10,0.2);
+    color: var(--text-muted);
+    background: transparent;
+  }
+
+  .pill-tab.active {
+    background: linear-gradient(135deg, var(--gold), var(--kente-red));
+    color: var(--cream);
+    border-color: transparent;
+  }
+
+  /* Insight cards */
+  .insight-card {
+    margin: 8px 24px;
+    background: linear-gradient(135deg, rgba(192,57,43,0.15), rgba(26,10,0,0.8));
+    border: 1px solid rgba(192,57,43,0.3);
+    border-radius: 20px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .insight-icon { font-size: 28px; }
+  .insight-text { flex: 1; }
+  .insight-title { font-size: 13px; font-weight: 700; color: var(--cream); margin-bottom: 3px; }
+  .insight-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+  /* Loading skeleton */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, rgba(212,133,10,0.05) 0%, rgba(212,133,10,0.12) 50%, rgba(212,133,10,0.05) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div id="screen-login" class="screen active">
+    <div class="kente-border"></div>
+    <div class="login-hero">
+      <div class="adinkra-deco">✦</div>
+      <div class="brand-mark">
+        <div class="brand-icon">🌍</div>
+        <div>
+          <div class="brand-name">ÀṢÀO</div>
+          <div class="brand-tagline">NeoBank for Africa</div>
+        </div>
+      </div>
+      <div class="login-headline">
+        Banking rooted<br><span>in culture.</span>
+      </div>
+      <div class="login-sub">Your money, your heritage. Move wealth across Africa with zero borders and zero excuses.</div>
+    </div>
+
+    <div class="login-form">
+      <div class="form-title">Welcome back</div>
+      <div class="form-group">
+        <label class="form-label">Phone or Email</label>
+        <input type="email" class="form-input" placeholder="+234 800 000 0000" id="login-email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Passcode</label>
+        <input type="password" class="form-input" placeholder="••••••••" id="login-pass">
+      </div>
+      <button class="btn-primary" onclick="navigate('dashboard')">
+        <span>Sign In →</span>
+      </button>
+      <div class="divider">or sign in with</div>
+      <button class="biometric-btn" onclick="navigate('dashboard')">
+        <span>🤙</span> Face ID / Fingerprint
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD SCREEN ===== -->
+  <div id="screen-dashboard" class="screen">
+    <div class="kente-border kente-top"></div>
+    <div class="topbar">
+      <div class="topbar-logo">ÀṢÀO</div>
+      <div class="topbar-actions">
+        <button class="icon-btn" style="position:relative">🔔<span class="notif-dot"></span></button>
+        <button class="icon-btn" onclick="navigate('profile')">👤</button>
+      </div>
+    </div>
+
+    <div class="greeting-section">
+      <div class="greeting-row">
+        <div>
+          <div class="greeting-text">Good morning ☀️</div>
+          <div class="greeting-name">Nkechi Anna</div>
+        </div>
+        <div class="avatar" onclick="navigate('profile')">N</div>
+      </div>
+    </div>
+
+    <!-- BALANCE CARD -->
+    <div class="balance-card">
+      <div class="balance-label">Total Balance</div>
+      <div class="balance-amount">
+        <span class="balance-currency">₦</span>
+        <span id="balance-number">2,847,500</span>
+      </div>
+      <div class="balance-change">▲ +₦124,800 this month (4.6%)</div>
+      <div class="balance-stats">
+        <div class="balance-stat">
+          <div class="balance-stat-label">Income</div>
+          <div class="balance-stat-value income">₦890K</div>
+        </div>
+        <div class="balance-stat">
+          <div class="balance-stat-label">Expenses</div>
+          <div class="balance-stat-value expense">₦412K</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="section-title">Quick Actions</div>
+    <div class="quick-actions">
+      <div class="quick-action" onclick="navigate('send')">
+        <div class="qa-icon gold">💸</div>
+        <div class="qa-label">Send</div>
+      </div>
+      <div class="quick-action" onclick="navigate('send')">
+        <div class="qa-icon red">📥</div>
+        <div class="qa-label">Request</div>
+      </div>
+      <div class="quick-action" onclick="navigate('cards')">
+        <div class="qa-icon green">💳</div>
+        <div class="qa-label">Cards</div>
+      </div>
+      <div class="quick-action" onclick="navigate('ai')">
+        <div class="qa-icon blue">🤖</div>
+        <div class="qa-label">AI Advisor</div>
+      </div>
+    </div>
+
+    <!-- AI ADVISOR BANNER -->
+    <div class="ai-banner" onclick="navigate('ai')">
+      <div class="ai-icon">🌿</div>
+      <div class="ai-banner-text">
+        <div class="ai-banner-title">Àṣà AI — Your Finance Guide</div>
+        <div class="ai-banner-sub">3 spending insights ready for you today</div>
+      </div>
+      <div class="ai-badge">Live</div>
+    </div>
+
+    <!-- SPEND INSIGHT -->
+    <div class="insight-card">
+      <div class="insight-icon">⚡</div>
+      <div class="insight-text">
+        <div class="insight-title">Airtime spend up 38%</div>
+        <div class="insight-desc">You've spent ₦18,400 on data/airtime this month. Consider a bundle plan.</div>
+      </div>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div class="section-header">
+      <div class="section-title" style="padding:0">Recent Activity</div>
+      <div class="section-see-all">See All</div>
+    </div>
+
+    <div class="pill-tabs">
+      <div class="pill-tab active">All</div>
+      <div class="pill-tab">Transfers</div>
+      <div class="pill-tab">Bills</div>
+      <div class="pill-tab">Shopping</div>
+      <div class="pill-tab">Savings</div>
+    </div>
+
+    <div class="transactions-list">
+      <div class="txn-item">
+        <div class="txn-icon">🛒</div>
+        <div class="txn-info">
+          <div class="txn-name">Shoprite Lagos</div>
+          <div class="txn-date">Today, 9:14 AM</div>
+        </div>
+        <div>
+          <div class="txn-amount debit">-₦12,400</div>
+          <div class="txn-sub-amount">-$8.03</div>
+        </div>
+      </div>
+      <div class="txn-item">
+        <div class="txn-icon">💼</div>
+        <div class="txn-info">
+          <div class="txn-name">Salary — CloudAdvisory</div>
+          <div class="txn-date">Yesterday, 8:00 AM</div>
+        </div>
+        <div>
+          <div class="txn-amount credit">+₦380,000</div>
+          <div class="txn-sub-amount">+$246.10</div>
+        </div>
+      </div>
+      <div class="txn-item">
+        <div class="txn-icon">⚡</div>
+        <div class="txn-info">
+          <div class="txn-name">EKEDC Prepaid Token</div>
+          <div class="txn-date">Apr 20, 3:22 PM</div>
+        </div>
+        <div>
+          <div class="txn-amount debit">-₦25,000</div>
+          <div class="txn-sub-amount">-$16.19</div>
+        </div>
+      </div>
+      <div class="txn-item">
+        <div class="txn-icon">🌍</div>
+        <div class="txn-info">
+          <div class="txn-name">Transfer to Accra</div>
+          <div class="txn-date">Apr 19, 11:05 AM</div>
+        </div>
+        <div>
+          <div class="txn-amount debit">-₦47,800</div>
+          <div class="txn-sub-amount">≈ 170 GHS</div>
+        </div>
+      </div>
+      <div class="txn-item">
+        <div class="txn-icon">📱</div>
+        <div class="txn-info">
+          <div class="txn-name">MTN Airtime</div>
+          <div class="txn-date">Apr 18, 7:40 PM</div>
+        </div>
+        <div>
+          <div class="txn-amount debit">-₦5,000</div>
+          <div class="txn-sub-amount">-$3.24</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SEND MONEY SCREEN ===== -->
+  <div id="screen-send" class="screen">
+    <div class="kente-border"></div>
+    <div class="screen-header">
+      <button class="back-btn" onclick="navigate('dashboard')">←</button>
+      <div class="screen-title">Send Money</div>
+    </div>
+
+    <div style="padding: 8px 24px 0; font-size:11px; color:var(--text-muted); font-weight:600; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:12px;">Recent Contacts</div>
+
+    <div class="contacts-scroll">
+      <div class="contact-chip selected" onclick="selectContact(this, 'Adaeze O.')">
+        <div class="contact-avatar">A</div>
+        <div class="contact-name">Adaeze</div>
+      </div>
+      <div class="contact-chip" onclick="selectContact(this, 'Kelechi U.')">
+        <div class="contact-avatar" style="background:linear-gradient(135deg,#2D5016,#4A7A28)">K</div>
+        <div class="contact-name">Kelechi</div>
+      </div>
+      <div class="contact-chip" onclick="selectContact(this, 'Emeka N.')">
+        <div class="contact-avatar" style="background:linear-gradient(135deg,#C0392B,#7B1818)">E</div>
+        <div class="contact-name">Emeka</div>
+      </div>
+      <div class="contact-chip" onclick="selectContact(this, 'Fatima A.')">
+        <div class="contact-avatar" style="background:linear-gradient(135deg,#1A3A5C,#2C5F8A)">F</div>
+        <div class="contact-name">Fatima</div>
+      </div>
+      <div class="contact-chip" onclick="selectContact(this, 'Chidi O.')">
+        <div class="contact-avatar" style="background:linear-gradient(135deg,#5C3A1A,#8A5C2C)">C</div>
+        <div class="contact-name">Chidi</div>
+      </div>
+      <div class="contact-chip">
+        <div class="contact-avatar" style="background:rgba(212,133,10,0.1); border-style:dashed">+</div>
+        <div class="contact-name">New</div>
+      </div>
+    </div>
+
+    <div class="amount-input-section">
+      <div class="amount-label">Amount to Send</div>
+      <div class="amount-display">
+        <span class="amount-currency">₦</span>
+        <span id="send-amount">0</span>
+      </div>
+      <div class="fx-rate" id="fx-display">= $0.00 USD · Rate: ₦1,545/$1</div>
+      <div style="font-size:13px; color:var(--gold); font-weight:600;" id="recipient-label">→ Adaeze Okonkwo</div>
+    </div>
+
+    <div class="numpad">
+      <div class="numpad-btn" onclick="numpadPress('1')">1</div>
+      <div class="numpad-btn" onclick="numpadPress('2')">2</div>
+      <div class="numpad-btn" onclick="numpadPress('3')">3</div>
+      <div class="numpad-btn" onclick="numpadPress('4')">4</div>
+      <div class="numpad-btn" onclick="numpadPress('5')">5</div>
+      <div class="numpad-btn" onclick="numpadPress('6')">6</div>
+      <div class="numpad-btn" onclick="numpadPress('7')">7</div>
+      <div class="numpad-btn" onclick="numpadPress('8')">8</div>
+      <div class="numpad-btn" onclick="numpadPress('9')">9</div>
+      <div class="numpad-btn" onclick="numpadPress('.')">.</div>
+      <div class="numpad-btn" onclick="numpadPress('0')">0</div>
+      <div class="numpad-btn del" onclick="numpadPress('del')">⌫</div>
+    </div>
+
+    <div class="send-btn-section">
+      <button class="btn-primary" onclick="confirmSend()">
+        <span id="send-btn-text">Send Money →</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== AI ADVISOR SCREEN ===== -->
+  <div id="screen-ai" class="screen">
+    <div class="kente-border"></div>
+    <div class="screen-header">
+      <button class="back-btn" onclick="navigate('dashboard')">←</button>
+      <div class="screen-title">Àṣà AI Advisor</div>
+    </div>
+
+    <div class="ai-chat-area" id="ai-chat-area">
+      <div class="ai-intro-card">
+        <div class="ai-face">🌿</div>
+        <div class="ai-intro-name">Meet Àṣà AI</div>
+        <div class="ai-intro-desc">Your intelligent financial companion, trained to understand African financial contexts — from cross-border transfers to local investment opportunities.</div>
+        <div class="suggestion-chips">
+          <div class="suggestion-chip" onclick="sendSuggestion(this)">How's my spending?</div>
+          <div class="suggestion-chip" onclick="sendSuggestion(this)">Save for school fees</div>
+          <div class="suggestion-chip" onclick="sendSuggestion(this)">Best USD savings rate?</div>
+          <div class="suggestion-chip" onclick="sendSuggestion(this)">Send money to Ghana</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-input-row">
+      <textarea class="ai-input" id="ai-input" placeholder="Ask about your finances..." rows="1" onkeydown="handleAiKey(event)"></textarea>
+      <button class="ai-send-btn" onclick="sendAiMessage()">↑</button>
+    </div>
+  </div>
+
+  <!-- ===== CARDS SCREEN ===== -->
+  <div id="screen-cards" class="screen">
+    <div class="kente-border"></div>
+    <div class="screen-header">
+      <button class="back-btn" onclick="navigate('dashboard')">←</button>
+      <div class="screen-title">My Cards</div>
+    </div>
+
+    <div class="cards-carousel">
+      <!-- Primary Card -->
+      <div class="bank-card card-primary">
+        <div class="card-network">💳</div>
+        <div class="card-type-badge">Àṣà Gold</div>
+        <div class="card-chip"></div>
+        <div class="card-number">•••• •••• •••• 7842</div>
+        <div class="card-footer">
+          <div>
+            <div class="card-holder">Nkechi Anna A.</div>
+          </div>
+          <div class="card-expiry">
+            <div class="card-expiry-label">Expires</div>
+            <div>09/28</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USD Card -->
+      <div class="bank-card card-secondary">
+        <div class="card-network">🌍</div>
+        <div class="card-type-badge">Àṣà USD</div>
+        <div class="card-chip"></div>
+        <div class="card-number">•••• •••• •••• 3291</div>
+        <div class="card-footer">
+          <div>
+            <div class="card-holder">Nkechi Anna A.</div>
+          </div>
+          <div class="card-expiry">
+            <div class="card-expiry-label">Expires</div>
+            <div>03/27</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Virtual Card -->
+      <div class="bank-card card-tertiary">
+        <div class="card-network">⚡</div>
+        <div class="card-type-badge">Virtual</div>
+        <div class="card-chip"></div>
+        <div class="card-number">•••• •••• •••• 6617</div>
+        <div class="card-footer">
+          <div>
+            <div class="card-holder">Online Shopping</div>
+          </div>
+          <div class="card-expiry">
+            <div class="card-expiry-label">Expires</div>
+            <div>12/26</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title" style="padding-bottom:12px">Card Management</div>
+    <div class="card-actions-grid">
+      <div class="card-action-btn">
+        <div class="card-action-icon">🔒</div>
+        <div>
+          <div class="card-action-text">Freeze Card</div>
+          <div class="card-action-sub">Tap to lock instantly</div>
+        </div>
+      </div>
+      <div class="card-action-btn">
+        <div class="card-action-icon">💰</div>
+        <div>
+          <div class="card-action-text">Spending Limit</div>
+          <div class="card-action-sub">₦500K / month</div>
+        </div>
+      </div>
+      <div class="card-action-btn">
+        <div class="card-action-icon">🌐</div>
+        <div>
+          <div class="card-action-text">Online Payments</div>
+          <div class="card-action-sub">Currently enabled</div>
+        </div>
+      </div>
+      <div class="card-action-btn" onclick="navigate('send')">
+        <div class="card-action-icon">➕</div>
+        <div>
+          <div class="card-action-text">New Virtual Card</div>
+          <div class="card-action-sub">Instant creation</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin:20px 24px 0; background:linear-gradient(135deg,rgba(212,133,10,0.1),rgba(26,10,0,0.8)); border:1px solid rgba(212,133,10,0.2); border-radius:20px; padding:20px;">
+      <div style="font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); font-weight:700; margin-bottom:12px;">This Month's Card Spend</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="font-size:13px; color:var(--text-muted)">₦412,840 of ₦500,000</div>
+        <div style="font-size:12px; color:var(--gold); font-weight:700">82.6%</div>
+      </div>
+      <div style="height:8px; background:rgba(212,133,10,0.15); border-radius:8px; overflow:hidden;">
+        <div style="width:82.6%; height:100%; background:linear-gradient(90deg,var(--gold),var(--kente-red)); border-radius:8px; transition:width 1s ease;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROFILE SCREEN ===== -->
+  <div id="screen-profile" class="screen">
+    <div class="kente-border"></div>
+    <div class="screen-header">
+      <button class="back-btn" onclick="navigate('dashboard')">←</button>
+      <div class="screen-title">Profile</div>
+    </div>
+
+    <div class="profile-hero">
+      <div class="profile-avatar-large">N</div>
+      <div class="profile-name">Nkechi Anna Ahanonye</div>
+      <div class="profile-id">ÀṢÀO · NGN-00847</div>
+      <div class="tier-badge">⭐ Gold Tier Member</div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="pstat">
+        <div class="pstat-value">47</div>
+        <div class="pstat-label">Transfers</div>
+      </div>
+      <div class="pstat">
+        <div class="pstat-value">3</div>
+        <div class="pstat-label">Cards</div>
+      </div>
+      <div class="pstat">
+        <div class="pstat-value">6</div>
+        <div class="pstat-label">Countries</div>
+      </div>
+    </div>
+
+    <div class="menu-list">
+      <div class="menu-item">
+        <div class="menu-icon">🔔</div>
+        <div class="menu-text">
+          <div class="menu-title">Notifications</div>
+          <div class="menu-sub">Manage alerts and push notifications</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-icon">🔐</div>
+        <div class="menu-text">
+          <div class="menu-title">Security & Privacy</div>
+          <div class="menu-sub">2FA, biometrics, passcode</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-icon">🌍</div>
+        <div class="menu-text">
+          <div class="menu-title">Multi-Currency Wallets</div>
+          <div class="menu-sub">NGN · USD · GHS · KES · ZAR</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-icon">📊</div>
+        <div class="menu-text">
+          <div class="menu-title">Spending Analytics</div>
+          <div class="menu-sub">Monthly reports and insights</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-icon">💼</div>
+        <div class="menu-text">
+          <div class="menu-title">Business Account</div>
+          <div class="menu-sub">Upgrade to Àṣào Business</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item" onclick="navigate('login')">
+        <div class="menu-icon">🚪</div>
+        <div class="menu-text">
+          <div class="menu-title" style="color:var(--kente-red)">Sign Out</div>
+          <div class="menu-sub">Nkechi Anna Ahanonye</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <div class="nav-item active" onclick="navigate('dashboard')" data-screen="dashboard">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" onclick="navigate('cards')" data-screen="cards">
+      <span class="nav-icon">💳</span>
+      <span class="nav-label">Cards</span>
+    </div>
+    <div class="nav-item center-action" onclick="navigate('send')">
+      <div class="nav-icon-wrap">💸</div>
+      <span class="nav-label">Send</span>
+    </div>
+    <div class="nav-item" onclick="navigate('ai')" data-screen="ai">
+      <span class="nav-icon">🤖</span>
+      <span class="nav-label">AI</span>
+    </div>
+    <div class="nav-item" onclick="navigate('profile')" data-screen="profile">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Profile</span>
+    </div>
+  </nav>
+
+  <!-- SUCCESS MODAL -->
+  <div class="modal-overlay" id="success-modal">
+    <div class="modal-sheet">
+      <div class="success-icon">✅</div>
+      <div class="success-title">Money Sent!</div>
+      <div class="success-amount" id="modal-amount">₦0</div>
+      <div class="success-desc" id="modal-desc">Transfer to recipient was successful.</div>
+      <div class="success-ref">
+        <span>Transaction Ref</span>
+        <span id="modal-ref">ASA-000000</span>
+      </div>
+      <button class="btn-primary" onclick="closeModal()"><span>Back to Home</span></button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ===== NAVIGATION =====
+  let currentScreen = 'login';
+  const navScreens = ['dashboard', 'cards', 'ai', 'profile'];
+
+  function navigate(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + screenId).classList.add('active');
+    currentScreen = screenId;
+
+    // Update bottom nav
+    const nav = document.getElementById('bottom-nav');
+    nav.style.display = (screenId === 'login') ? 'none' : 'flex';
+
+    document.querySelectorAll('.nav-item[data-screen]').forEach(item => {
+      item.classList.toggle('active', item.dataset.screen === screenId);
+    });
+
+    // Scroll to top
+    document.getElementById('screen-' + screenId).scrollTop = 0;
+  }
+
+  // ===== NUMPAD =====
+  let sendAmountStr = '0';
+  let currentRecipient = 'Adaeze Okonkwo';
+
+  function numpadPress(key) {
+    if (key === 'del') {
+      sendAmountStr = sendAmountStr.length > 1 ? sendAmountStr.slice(0, -1) : '0';
+    } else if (key === '.' && sendAmountStr.includes('.')) {
+      return;
+    } else if (sendAmountStr === '0' && key !== '.') {
+      sendAmountStr = key;
+    } else {
+      if (sendAmountStr.length >= 10) return;
+      sendAmountStr += key;
+    }
+    updateSendDisplay();
+  }
+
+  function updateSendDisplay() {
+    const num = parseFloat(sendAmountStr) || 0;
+    document.getElementById('send-amount').textContent = num.toLocaleString('en-NG');
+    const usd = (num / 1545).toFixed(2);
+    document.getElementById('fx-display').textContent = `= $${usd} USD · Rate: ₦1,545/$1`;
+    document.getElementById('send-btn-text').textContent = num > 0 ? `Send ₦${num.toLocaleString('en-NG')} →` : 'Send Money →';
+  }
+
+  function selectContact(el, name) {
+    document.querySelectorAll('.contact-chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    currentRecipient = name;
+    document.getElementById('recipient-label').textContent = `→ ${name}`;
+  }
+
+  function confirmSend() {
+    const num = parseFloat(sendAmountStr) || 0;
+    if (num <= 0) {
+      document.getElementById('send-amount').style.color = 'var(--kente-red)';
+      setTimeout(() => document.getElementById('send-amount').style.color = '', 1000);
+      return;
+    }
+    document.getElementById('modal-amount').textContent = '₦' + num.toLocaleString('en-NG');
+    document.getElementById('modal-desc').textContent = `Transfer to ${currentRecipient} was successful.`;
+    document.getElementById('modal-ref').textContent = 'ASA-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    document.getElementById('success-modal').classList.add('show');
+    sendAmountStr = '0';
+    updateSendDisplay();
+  }
+
+  function closeModal() {
+    document.getElementById('success-modal').classList.remove('show');
+    navigate('dashboard');
+  }
+
+  // ===== AI ADVISOR =====
+  const AI_RESPONSES = {
+    default: [
+      "Based on your spending pattern this month, you've allocated 48% of income to essentials. That's well within a healthy range for your income bracket. I'd suggest moving ₦50,000 into your dollar savings to hedge against naira volatility.",
+      "Your transfer history shows you send money to Ghana frequently. Àṣào's GHS corridor currently offers a rate of ₦1,545/$1 — one of the best available. Want me to set up a recurring transfer?",
+      "You've been spending ₦18,400 on airtime monthly. MTN's SME bundle at ₦15,000 gives you 50GB + unlimited calls — you'd save ₦3,400 every month, that's ₦40,800 per year.",
+      "For your school fee savings goal, at your current savings rate you'll hit the ₦800,000 target in 4.2 months. Want me to auto-lock ₦200,000 monthly into a fixed deposit for better interest?",
+      "I've analyzed 6 USD savings accounts available to Nigerians. Piggyvest currently offers 10% p.a. on USD, while Rise offers 7-12% through dollar-denominated treasury bills. Both are regulated and NDIC-insured.",
+    ]
+  };
+
+  let aiTyping = false;
+
+  function sendAiMessage() {
+    const input = document.getElementById('ai-input');
+    const message = input.value.trim();
+    if (!message || aiTyping) return;
+    input.value = '';
+    addChatBubble(message, 'user');
+    showTyping();
+    const delay = 1200 + Math.random() * 800;
+    setTimeout(() => {
+      hideTyping();
+      const responses = AI_RESPONSES.default;
+      const response = responses[Math.floor(Math.random() * responses.length)];
+      addChatBubble(response, 'ai');
+    }, delay);
+  }
+
+  function sendSuggestion(el) {
+    const text = el.textContent;
+    addChatBubble(text, 'user');
+    showTyping();
+    setTimeout(() => {
+      hideTyping();
+      const responses = AI_RESPONSES.default;
+      const response = responses[Math.floor(Math.random() * responses.length)];
+      addChatBubble(response, 'ai');
+    }, 1400);
+  }
+
+  function addChatBubble(text, role) {
+    const area = document.getElementById('ai-chat-area');
+    const bubble = document.createElement('div');
+    bubble.className = `chat-bubble ${role}`;
+    if (role === 'ai') {
+      bubble.innerHTML = `<div class="bubble-label">Àṣà AI</div>${text}`;
+    } else {
+      bubble.textContent = text;
+    }
+    area.appendChild(bubble);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  let typingEl = null;
+
+  function showTyping() {
+    aiTyping = true;
+    const area = document.getElementById('ai-chat-area');
+    typingEl = document.createElement('div');
+    typingEl.className = 'typing-indicator';
+    typingEl.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+    area.appendChild(typingEl);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function hideTyping() {
+    aiTyping = false;
+    if (typingEl) { typingEl.remove(); typingEl = null; }
+  }
+
+  function handleAiKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendAiMessage();
+    }
+  }
+
+  // Init
+  navigate('login');
+</script>
+</body>
+</html>
